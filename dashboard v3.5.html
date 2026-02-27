@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<script src="https://mcp.figma.com/mcp/html-to-design/capture.js" async></script>
+<title>Dashboard — Rently Manager Portal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --blue:#2B4790;--blue-dark:#0E3290;--blue-light:#e8f0fe;
+  --orange:#FF6902;
+  --text:#111827;--secondary:#4B5563;--muted:#9CA3AF;
+  --bg:#F9FAFB;--white:#fff;
+  --border:#E5E7EB;--border-light:#f1f5f9;
+  --success:#10B981;--warning:#F59E0B;--danger:#EF4444;
+  --sidebar-w:260px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;overflow-x:hidden}
+
+/* ── Sidebar ─────────────────────────────────────────── */
+.sidebar{
+  position:fixed;top:0;left:0;height:100vh;width:var(--sidebar-w);
+  background:var(--white);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;z-index:50;
+  transition:transform .25s ease;overflow-y:auto;
+}
+.sidebar-logo{display:flex;align-items:center;gap:10px;padding:0 20px;height:64px;border-bottom:1px solid var(--border-light);flex-shrink:0}
+.logo-icon{width:28px;height:32px;flex-shrink:0}
+.logo-text{font-weight:800;font-size:20px;color:var(--text);letter-spacing:-.5px}
+
+.nav{flex:1;padding:12px 10px;overflow-y:auto}
+.nav-group{margin-bottom:20px}
+.nav-group-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);padding:0 10px;margin-bottom:4px;display:block}
+.nav-item{
+  display:flex;align-items:center;gap:10px;padding:9px 10px;
+  border-radius:8px;font-size:13.5px;font-weight:500;color:var(--secondary);
+  cursor:pointer;transition:background .15s,color .15s;text-decoration:none;
+  position:relative;user-select:none;
+}
+.nav-item:hover{background:var(--blue-light);color:var(--blue)}
+.nav-item.active{background:var(--blue-light);color:var(--blue);font-weight:600}
+.nav-item .nav-icon{color:var(--muted);flex-shrink:0;transition:color .15s}
+.nav-item:hover .nav-icon,.nav-item.active .nav-icon{color:var(--blue)}
+.nav-badge{background:var(--danger);color:#fff;font-size:10px;font-weight:700;padding:1px 7px;border-radius:20px;margin-left:auto}
+
+.sidebar-footer{border-top:1px solid var(--border-light);padding:14px 16px;flex-shrink:0}
+.user-card{display:flex;align-items:center;gap:10px}
+.avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,#2b4790,#3b82f6,#60a5fa);
+  color:#fff;font-size:12px;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.user-info{flex:1;min-width:0}
+.user-name{font-size:13px;font-weight:600;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-role{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.user-dots{color:var(--muted);cursor:pointer;padding:4px;border-radius:4px}
+.user-dots:hover{color:var(--secondary)}
+
+/* ── Overlay (mobile) ─────────────────────────────────── */
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:40}
+
+/* ── Main ─────────────────────────────────────────────── */
+.main{margin-left:var(--sidebar-w);min-height:100vh;display:flex;flex-direction:column}
+
+/* ── TopBar ───────────────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;height:64px;background:rgba(255,255,255,.92);
+  backdrop-filter:blur(8px);border-bottom:1px solid var(--border-light);
+  display:flex;align-items:center;padding:0 24px;gap:16px;z-index:30;flex-shrink:0;
+}
+.topbar-hamburger{
+  display:none;width:36px;height:36px;border:none;background:none;
+  cursor:pointer;border-radius:8px;align-items:center;justify-content:center;
+  color:var(--secondary);flex-shrink:0;
+}
+.topbar-hamburger:hover{background:var(--bg)}
+.topbar-title-wrap{flex:1;min-width:0}
+.topbar-title{font-size:18px;font-weight:700;color:var(--text);line-height:1.2}
+.topbar-subtitle{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--secondary);margin-top:2px}
+.live-dot{width:8px;height:8px;border-radius:50%;background:var(--success);flex-shrink:0;animation:livePulse 2s infinite}
+@keyframes livePulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.7;transform:scale(1.3)}}
+.topbar-sep{color:#d1d5db;margin:0 2px}
+.topbar-actions{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.icon-btn{
+  width:36px;height:36px;border-radius:50%;border:none;background:var(--bg);
+  cursor:pointer;display:flex;align-items:center;justify-content:center;
+  color:var(--muted);transition:background .15s,color .15s;position:relative;
+}
+.icon-btn:hover{background:var(--border-light);color:var(--secondary)}
+.notif-dot{
+  position:absolute;top:6px;right:6px;width:8px;height:8px;
+  background:var(--danger);border-radius:50%;border:2px solid #fff;
+}
+.topbar-avatar{
+  width:36px;height:36px;border-radius:50%;
+  background:linear-gradient(135deg,#2b4790,#3b82f6,#60a5fa);
+  color:#fff;font-size:11px;font-weight:700;cursor:pointer;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── Page content ─────────────────────────────────────── */
+.page{flex:1;padding:24px;display:flex;flex-direction:column;gap:20px;max-width:1600px;width:100%}
+
+/* ── Card ─────────────────────────────────────────────── */
+.card{background:var(--white);border-radius:12px;border:1px solid var(--border);box-shadow:0 1px 3px rgba(16,24,40,.08);overflow:hidden}
+.card-head{padding:16px 20px;border-bottom:1px solid var(--border-light);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.card-title{font-size:15px;font-weight:700;color:var(--text)}
+.card-sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+.card-body{padding:20px}
+
+/* ── Setup Banner ─────────────────────────────────────── */
+.banner{
+  border-radius:16px;overflow:hidden;margin-bottom:16px;
+  background:linear-gradient(179.45deg,rgb(102,126,234) 4.26%,rgb(206,218,255) 95.74%);
+}
+.banner-inner{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 16px 0 12px;min-height:114px}
+.banner-left{display:flex;flex-direction:column;gap:8px;flex-shrink:0;padding-left:12px;padding-top:4px;padding-bottom:4px;width:260px}
+.banner-title-row{display:flex;align-items:center;gap:8px}
+.banner-title{font-size:14px;font-weight:600;color:#fff;letter-spacing:-0.15px;line-height:21px}
+.banner-count{font-size:12px;color:rgba(255,255,255,.9);line-height:18px}
+.banner-prog-bar{width:128px;height:6px;background:#e5e7eb;border-radius:33px;overflow:hidden}
+.banner-prog-fill{height:100%;background:#2b7fff;border-radius:33px;transition:width .4s ease}
+.banner-unlock{display:inline-flex;align-items:center;gap:6px;padding:6px 9px;border-radius:8px;background:#fff;border:1px solid #e5e7eb;color:#4a5565;font-size:12px;cursor:pointer;align-self:flex-start;transition:background .15s}
+.banner-unlock:hover{background:#f9fafb}
+.banner-tasks{flex:1;display:flex;align-items:center;gap:8px;margin:0 8px}
+.task-btn{display:inline-flex;align-items:center;gap:6px;padding:0 13px;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid transparent;height:46px;flex-shrink:0;transition:opacity .15s}
+.task-done{background:#dcfce7;border-color:#7bf1a8;color:#008236}
+.task-active{background:#fff;border-color:#51a2ff;color:#1447e6;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.task-active:hover{background:#f0f7ff}
+.task-todo{background:#fff;border-color:#d1d5dc;color:#4a5565}
+.task-todo:hover{background:#f9fafb}
+.banner-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+.btn-continue{display:inline-flex;align-items:center;gap:8px;padding:0 16px;height:32px;border-radius:8px;background:#155dfc;color:#fff;font-size:12px;font-weight:500;border:none;cursor:pointer;transition:opacity .15s}
+.btn-continue:hover{opacity:.9}
+.banner-chevron{width:24px;height:24px;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;color:rgba(255,255,255,.8);padding:0;transition:color .15s}
+.banner-chevron:hover{color:#fff}
+.banner-chevron svg{transition:transform .2s}
+/* Collapsed inner layout */
+.banner-coll{display:none;align-items:center;justify-content:space-between;padding:11px 24px}
+.banner-coll-left{display:flex;align-items:center;gap:16px}
+.banner-coll-text{display:flex;flex-direction:column;gap:4px}
+.banner-coll-title{font-size:14px;color:#fff;line-height:21px;letter-spacing:-0.15px}
+.banner-coll-title strong{font-weight:600}
+.banner-coll-title span{font-weight:400}
+.banner-coll-prog{width:128px;height:6px;background:#e5e7eb;border-radius:33px;overflow:hidden}
+.banner-coll-fill{height:100%;background:#2b7fff;border-radius:33px}
+.banner-coll-task{display:inline-flex;align-items:center;justify-content:center;padding:0 16px;height:32px;background:#fff;border:1px solid #51a2ff;color:#1447e6;font-size:12px;font-weight:500;border-radius:8px;cursor:pointer;white-space:nowrap;box-shadow:0 1px 3px rgba(0,0,0,.1);transition:background .15s}
+.banner-coll-task:hover{background:#f0f7ff}
+.banner-coll-right{display:flex;align-items:center;gap:12px;flex-shrink:0}
+/* Collapsed toggle */
+.banner-is-collapsed .banner-inner{display:none}
+.banner-is-collapsed .banner-coll{display:flex}
+
+/* ── KPI Grid ─────────────────────────────────────────── */
+.kpi-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:14px}
+.kpi-card{background:var(--white);border-radius:12px;border:1px solid #f1f5f9;box-shadow:0 1px 2px rgba(16,24,40,.05);padding:20px;display:flex;flex-direction:column}
+.kpi-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;flex-shrink:0}
+.kpi-icon svg{display:block}
+.kpi-val{font-size:28px;font-weight:700;color:#111827;line-height:1;letter-spacing:-1px;margin-bottom:4px}
+.kpi-lbl{font-size:12px;font-weight:500;color:#4b5563;margin-bottom:12px}
+.kpi-trend{display:flex;flex-direction:column;justify-content:center;padding-left:8px;border-radius:6px;height:37px;gap:1px}
+.kpi-trend-line{font-size:11px;font-weight:600;line-height:14px}
+.trend-up{background:#ecfdf5;color:#10b981}
+.trend-down{background:#fee1e1;color:#c30f0f}
+
+/* ── Heatmap ──────────────────────────────────────────── */
+.heatmap-wrap{overflow-x:auto}
+.heatmap-inner{display:flex;gap:0;width:100%}
+.hm-time-col{display:flex;flex-direction:column;gap:4px;padding-top:22px;flex-shrink:0;width:41px}
+.hm-time-lbl{height:20px;display:flex;align-items:center;justify-content:flex-end;font-size:11px;color:#64748b;padding-right:8px}
+.hm-grid{display:flex;flex-direction:column;gap:4px;flex:1}
+.hm-day-row{display:flex;gap:4px;height:18px;margin-bottom:2px}
+.hm-day-lbl{flex:1;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:500;color:#475569}
+.hm-row{display:flex;gap:4px}
+.hm-cell{flex:1;height:20px;border-radius:4px;cursor:pointer;transition:opacity .15s}
+.hm-cell:hover{opacity:.7}
+.hm-legend{display:flex;align-items:center;gap:6px;margin-top:12px;font-size:12px;color:var(--muted)}
+.hm-swatch{width:16px;height:16px;border-radius:3px}
+/* Heatmap tooltip */
+.hm-tooltip{position:fixed;background:#1f2937;color:#fff;font-size:12px;font-weight:500;padding:5px 10px;border-radius:6px;pointer-events:none;white-space:nowrap;z-index:9999;display:none;box-shadow:0 4px 8px rgba(0,0,0,.25);transform:translate(-50%,-100%);margin-top:-8px}
+.hm-tooltip::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1f2937}
+
+.tab-group{display:flex;gap:2px;background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:3px}
+.tab-btn{padding:5px 12px;border-radius:6px;font-size:12.5px;font-weight:500;cursor:pointer;border:1px solid transparent;transition:all .15s;color:var(--muted);background:transparent}
+.tab-btn.active{background:var(--blue-light);border-color:var(--blue);color:var(--blue);font-weight:600}
+
+/* ── Charts ───────────────────────────────────────────── */
+.charts-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.chart-canvas-wrap{position:relative;height:220px}
+canvas{display:block}
+
+.toggle-group{display:flex;border:1px solid var(--border);border-radius:8px;overflow:hidden;flex-shrink:0}
+.toggle-btn{padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;background:var(--white);color:#64748b;border:none;border-right:1px solid var(--border);transition:background .15s,color .15s}
+.toggle-btn:last-child{border-right:none}
+.toggle-btn.active-blue{background:#3b82f6;color:#fff}
+.conv-ctrl{display:flex;align-items:center;justify-content:space-between;padding:10px 20px}
+.conv-legend{display:flex;align-items:center;gap:12px}
+.conv-legend-item{display:inline-flex;align-items:center;gap:5px}
+.conv-legend-dot{width:8px;height:8px;border-radius:50%;background:#3b82f6;display:inline-block;flex-shrink:0}
+.conv-legend-label{font-size:12px;color:#64748b}
+.conv-toggle{display:flex;border-radius:8px;padding:3px;background:#fff;border:1px solid #e5e7eb;box-shadow:0 1px 2px rgba(0,0,0,.05);flex-shrink:0}
+.conv-toggle-btn{padding:5px 12px;font-size:12px;font-weight:500;cursor:pointer;background:transparent;color:#64748b;border:none;border-radius:6px;transition:background .15s,color .15s;white-space:nowrap}
+.conv-toggle-btn.active{background:#3b82f6;color:#fff;box-shadow:0 1px 2px rgba(0,0,0,.1)}
+
+/* ── Community Table ──────────────────────────────────── */
+.tbl-toggle{display:flex;gap:6px}
+.tbl-btn{
+  height:26px;padding:0 13px;font-size:12px;font-weight:500;cursor:pointer;
+  border-radius:6px;border:1px solid #e5e7eb;background:#fff;color:#2b4790;
+  white-space:nowrap;transition:background .15s,border-color .15s;
+}
+.tbl-btn.active{background:#e8f0fe;border-color:#2b4790}
+
+.perf-table{width:100%;border-collapse:collapse}
+.perf-table th{
+  text-align:left;padding:0 8px 0 16px;height:41px;
+  border-bottom:1px solid #e5e7eb;font-size:11px;
+  font-weight:600;text-transform:uppercase;letter-spacing:0.55px;color:#9ca3af;
+  white-space:nowrap;
+}
+.perf-table td{padding:0 8px 0 16px;height:53px;border-bottom:1px solid #f1f5f9;vertical-align:middle;font-size:13px;font-weight:600;color:#111827}
+.perf-table tbody tr:last-child td{border-bottom:none}
+.perf-table tbody tr{transition:background .12s}
+.perf-table tbody tr:hover{background:#fafafa}
+.perf-badge{display:inline-flex;align-items:center;gap:7px;padding:0 10px;border-radius:12px;height:24px;font-size:12px;font-weight:600;white-space:nowrap}
+.pb-dot{width:6px;height:6px;border-radius:3px;flex-shrink:0}
+.occ-bar-wrap{display:flex;align-items:center;gap:8px}
+.occ-bar-track{width:60px;flex-shrink:0;height:6px;background:#f1f5f9;border-radius:3px;overflow:hidden}
+.occ-bar-fill{height:100%;border-radius:3px;transition:width .4s ease}
+.occ-pct{font-size:13px;font-weight:600;color:#111827}
+.lease-conv{font-size:13px;font-weight:600}
+
+/* ── Quick Actions Bar ────────────────────────────────── */
+.qa-compact{
+  display:flex;align-items:center;gap:10px;
+  background:#fff;border:1px solid #f1f5f9;border-radius:12px;
+  box-shadow:0 1px 2px rgba(16,24,40,.05);
+  padding:11px 17px;margin-bottom:16px;
+  position:sticky;top:64px;z-index:20;
+}
+.qa-compact-label{
+  font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;
+  letter-spacing:.55px;white-space:nowrap;flex-shrink:0;
+}
+.qa-compact-divider{width:1px;height:20px;background:#f1f5f9;flex-shrink:0}
+.qa-compact-btn{
+  display:inline-flex;align-items:center;gap:8px;
+  height:42px;padding:0 14px 0 8px;border-radius:8px;border:1px solid #e5e7eb;
+  background:#fff;cursor:pointer;font-size:13px;font-weight:500;
+  color:#374151;transition:border-color .15s,box-shadow .15s,background .15s;
+  white-space:nowrap;font-family:inherit;
+}
+.qa-compact-btn:hover{border-color:#c7d2fe;background:#f8faff;box-shadow:0 1px 4px rgba(43,71,144,.1)}
+.qa-compact-icon{
+  width:28px;height:28px;border-radius:7px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+}
+
+/* ── Scrollbar ────────────────────────────────────────── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:#d1d5db;border-radius:3px}
+
+/* ── Date Range Picker ────────────────────────────────── */
+.dr-wrap{position:relative;flex-shrink:0}
+.dr-trigger{
+  display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 12px;
+  background:#fff;border:1px solid var(--border);border-radius:8px;cursor:pointer;
+  font-size:13px;font-weight:500;color:#374151;font-family:inherit;
+  transition:border-color .15s,box-shadow .15s;white-space:nowrap;
+}
+.dr-trigger:hover{border-color:#9CA3AF}
+.dr-trigger.open{border-color:#2b4790;box-shadow:0 0 0 3px rgba(43,71,144,.1)}
+.dr-trigger-icon{color:#6b7280;flex-shrink:0}
+.dr-trigger-chevron{color:#9CA3AF;flex-shrink:0;transition:transform .2s}
+.dr-trigger.open .dr-trigger-chevron{transform:rotate(180deg)}
+.dr-panel{
+  position:absolute;top:calc(100% + 8px);right:0;
+  background:#fff;border:1px solid var(--border);border-radius:12px;
+  box-shadow:0 8px 24px rgba(0,0,0,.1),0 2px 8px rgba(0,0,0,.06);
+  width:299px;z-index:200;
+  animation:drFadeIn .15s ease;
+}
+@keyframes drFadeIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.dr-preset-list{padding:6px}
+.dr-preset{
+  display:flex;align-items:center;justify-content:space-between;
+  width:100%;padding:7px 10px;border:none;background:none;cursor:pointer;
+  font-size:13px;font-weight:500;color:#4B5563;border-radius:6px;
+  text-align:left;transition:background .12s;font-family:inherit;
+}
+.dr-preset:hover{background:#f9fafb}
+.dr-preset.active{background:#e8f0fe;color:#2b4790}
+.dr-preset-check{opacity:0;flex-shrink:0;color:#2b4790}
+.dr-preset.active .dr-preset-check{opacity:1}
+.dr-divider{height:1px;background:#f1f5f9;margin:4px 0}
+.dr-custom{padding:12px;border-top:1px solid #f1f5f9;display:none}
+.dr-custom.visible{display:block}
+.dr-custom-title{font-size:11px;font-weight:600;color:#9CA3AF;text-transform:uppercase;letter-spacing:0.55px;margin-bottom:10px}
+.dr-date-row{display:flex;align-items:flex-end;gap:6px;margin-bottom:10px}
+.dr-date-field{flex:1;display:flex;flex-direction:column;gap:3px}
+.dr-date-label{font-size:11px;font-weight:500;color:#6b7280}
+.dr-date-input{
+  width:100%;height:30px;padding:0 7px;border:1px solid var(--border);border-radius:6px;
+  font-size:12px;color:#374151;font-family:inherit;background:#fff;
+  cursor:pointer;outline:none;transition:border-color .15s;
+}
+.dr-date-input:focus{border-color:#2b4790;box-shadow:0 0 0 2px rgba(43,71,144,.1)}
+.dr-date-arrow{color:#9CA3AF;font-size:14px;flex-shrink:0;padding-bottom:4px}
+.dr-apply{
+  width:100%;height:30px;border-radius:6px;background:#2b4790;color:#fff;
+  border:none;font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;
+  transition:opacity .15s;
+}
+.dr-apply:hover{opacity:.9}
+
+/* ── Responsive ───────────────────────────────────────── */
+@media(max-width:1280px){
+  .kpi-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media(max-width:1024px){
+  .sidebar{transform:translateX(-100%)}
+  .sidebar.open{transform:translateX(0)}
+  .overlay.show{display:block}
+  .main{margin-left:0}
+  .topbar-hamburger{display:flex}
+  .kpi-grid{grid-template-columns:repeat(3,1fr)}
+  .charts-row{grid-template-columns:1fr}
+  .qa-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media(max-width:700px){
+  .page{padding:16px;gap:16px}
+  .topbar{padding:0 14px}
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .kpi-val{font-size:22px}
+  .qa-grid{grid-template-columns:repeat(2,1fr)}
+  .topbar-title{font-size:15px}
+  .topbar-subtitle{font-size:12px}
+  .card-head{flex-wrap:wrap;gap:8px}
+}
+@media(max-width:480px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .qa-grid{grid-template-columns:repeat(2,1fr)}
+  .banner-title-row{flex-direction:column;align-items:flex-start;gap:6px}
+}
+</style>
+</head>
+<body>
+
+<!-- ── Overlay ─────────────────────────── -->
+<div class="overlay" id="overlay" onclick="closeSidebar()"></div>
+<div class="hm-tooltip" id="hmTooltip"></div>
+
+<!-- ── Sidebar ─────────────────────────── -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <svg class="logo-icon" viewBox="0 0 28 32" fill="none">
+      <path d="M14 2L2 9v14l12 7 12-7V9L14 2z" fill="#FF6902"/>
+      <path d="M14 9l-6 3.5v7l6 3.5 6-3.5v-7L14 9z" fill="white" opacity=".9"/>
+    </svg>
+    <span class="logo-text">Rently</span>
+  </div>
+
+  <nav class="nav">
+    <div class="nav-group">
+      <span class="nav-group-label">Main</span>
+      <a class="nav-item active" href="#">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+        Dashboard
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Analytics
+        <span class="nav-badge">Live</span>
+      </a>
+    </div>
+    <div class="nav-group">
+      <span class="nav-group-label">Properties</span>
+      <a class="nav-item" href="#">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        Communities
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+        Units
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2"/><circle cx="12" cy="17" r="1" fill="currentColor" stroke="none"/></svg>
+        Devices
+      </a>
+    </div>
+    <div class="nav-group">
+      <span class="nav-group-label">Tools</span>
+      <a class="nav-item" href="#">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+        Tours
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        Data Export
+      </a>
+      <a class="nav-item" href="#">
+        <svg class="nav-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        Settings
+      </a>
+    </div>
+  </nav>
+
+  <div class="sidebar-footer">
+    <div class="user-card">
+      <div class="avatar">ML</div>
+      <div class="user-info">
+        <div class="user-name">Merrick Lackner</div>
+        <div class="user-role">Manager · ID 58707</div>
+      </div>
+      <svg class="user-dots" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>
+    </div>
+  </div>
+</aside>
+
+<!-- ── Main ─────────────────────────────── -->
+<div class="main">
+
+  <!-- TopBar -->
+  <header class="topbar">
+    <button class="topbar-hamburger" id="hamburger" onclick="openSidebar()" aria-label="Open menu">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+    </button>
+    <div class="topbar-title-wrap">
+      <div class="topbar-title">Dashboard</div>
+      <div class="topbar-subtitle">
+        <span class="live-dot"></span>
+        <span>Live</span>
+        <span class="topbar-sep">—</span>
+        <span>Lake Drive Lofts</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="icon-btn" title="Search">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      </button>
+      <button class="icon-btn" title="Notifications">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 01-3.46 0"/></svg>
+        <span class="notif-dot"></span>
+      </button>
+      <div class="topbar-avatar">ML</div>
+    </div>
+  </header>
+
+  <!-- Page -->
+  <div class="page">
+
+    <!-- ① Quick Actions Bar -->
+    <div class="qa-compact" id="qaCompact"></div>
+
+    <!-- ② Setup Banner -->
+    <div class="banner" id="setupBanner">
+      <div class="banner-inner">
+
+        <!-- Left: title + progress + unlock -->
+        <div class="banner-left">
+          <div class="banner-title-row">
+            <span class="banner-title">Complete your setup</span>
+            <span class="banner-count">2 of 5 done</span>
+          </div>
+          <div class="banner-prog-bar"><div class="banner-prog-fill" style="width:40%"></div></div>
+          <button class="banner-unlock">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            Unlock full features
+          </button>
+        </div>
+
+        <!-- Middle: task buttons -->
+        <div class="banner-tasks">
+          <span class="task-btn task-done">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Complete Profile
+          </span>
+          <span class="task-btn task-done">
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg>
+            Verify Email
+          </span>
+          <span class="task-btn task-active">
+            Add Property
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+          <span class="task-btn task-todo">
+            Set Up Tours
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+          <span class="task-btn task-todo">
+            Invite Team
+            <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </span>
+        </div>
+
+        <!-- Right: Continue Setup + chevron -->
+        <div class="banner-right">
+          <button class="btn-continue">
+            Continue Setup
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button class="banner-chevron" onclick="toggleBanner()" title="Collapse">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+
+      </div><!-- /banner-inner -->
+
+      <!-- Collapsed row (shown when .banner-is-collapsed) -->
+      <div class="banner-coll">
+        <div class="banner-coll-left">
+          <div class="banner-coll-text">
+            <p class="banner-coll-title"><strong>Complete your setup</strong> <span>2 of 5 done</span></p>
+            <div class="banner-coll-prog"><div class="banner-coll-fill" style="width:40%"></div></div>
+          </div>
+          <button class="banner-coll-task">Add Property</button>
+        </div>
+        <div class="banner-coll-right">
+          <button class="btn-continue">
+            Continue Setup
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <button class="banner-chevron" onclick="toggleBanner()" title="Expand">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" style="transform:rotate(180deg)">
+              <polyline points="6 9 12 15 18 9"/>
+            </svg>
+          </button>
+        </div>
+      </div><!-- /banner-coll -->
+
+    </div>
+
+    <!-- ③ KPI Stats -->
+    <div class="kpi-grid" id="kpiGrid"></div>
+
+    <!-- ③ Tour Activity Heatmap -->
+    <div class="card">
+      <div class="card-head">
+        <div>
+          <div class="card-title">Tour Activity</div>
+          <div class="card-sub" id="hmDateRange"></div>
+        </div>
+        <div class="tab-group">
+          <button class="tab-btn active" data-tab="7D" onclick="setHmTab(this,'7D')">7D</button>
+          <button class="tab-btn" data-tab="30D" onclick="setHmTab(this,'30D')">30D</button>
+          <button class="tab-btn" data-tab="90D" onclick="setHmTab(this,'90D')">90D</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="heatmap-wrap">
+          <div class="heatmap-inner" id="heatmapInner"></div>
+        </div>
+        <div class="hm-legend">
+          <span>Less</span>
+          <div class="hm-swatch" style="background:#f1f5f9;border:1px solid #e5e7eb"></div>
+          <div class="hm-swatch" style="background:#dbeafe"></div>
+          <div class="hm-swatch" style="background:#93c5fd"></div>
+          <div class="hm-swatch" style="background:#3b82f6"></div>
+          <div class="hm-swatch" style="background:#1d4ed8"></div>
+          <span>More</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ④ Charts Row -->
+    <div class="charts-row">
+      <!-- Tours by Source -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <div class="card-title">Tours by Source</div>
+            <div class="card-sub">This period breakdown</div>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-canvas-wrap">
+            <canvas id="sourceChart"></canvas>
+          </div>
+        </div>
+      </div>
+      <!-- Community Conversion -->
+      <div class="card">
+        <div class="card-head" style="height:64px">
+          <div class="card-title">Community Conversion Rates</div>
+        </div>
+        <div class="conv-ctrl">
+          <div class="conv-legend" id="convLegend">
+            <span class="conv-legend-item">
+              <span class="conv-legend-dot"></span>
+              <span class="conv-legend-label">Sched → Completed %</span>
+            </span>
+          </div>
+          <div class="conv-toggle">
+            <button class="conv-toggle-btn active" onclick="setConvMode('sched',this)">Sched → Complete</button>
+            <button class="conv-toggle-btn" onclick="setConvMode('lease',this)">Complete → Lease</button>
+            <button class="conv-toggle-btn" onclick="setConvMode('both',this)">Both</button>
+          </div>
+        </div>
+        <div class="card-body">
+          <div class="chart-canvas-wrap">
+            <canvas id="convChart"></canvas>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ⑤ Tour Conversion Chart -->
+    <div style="background:#fff;border:1px solid #e5e7eb;border-radius:10px;box-shadow:0 1px 3px rgba(0,0,0,.1),0 1px 2px rgba(0,0,0,.1);padding:25px 25px 24px;margin-bottom:16px">
+      <!-- Header -->
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:16px">
+        <div style="display:flex;flex-direction:column;gap:2px">
+          <span style="font-size:18px;font-weight:600;color:#111827;letter-spacing:-0.44px;line-height:1.5">Tour Conversion</span>
+          <span id="tcSubtitle" style="font-size:13px;color:#94a3b8;letter-spacing:-0.08px;line-height:1.5">Feb 2025 – Feb 2026</span>
+        </div>
+        <!-- Legend -->
+        <div style="display:flex;align-items:center;gap:24px">
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="width:12px;height:12px;border-radius:50%;background:#3b82f6;flex-shrink:0"></span>
+            <span style="font-size:13px;color:#64748b;letter-spacing:-0.08px">Scheduled Tour</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="width:12px;height:12px;border-radius:50%;background:#93c5fd;flex-shrink:0"></span>
+            <span style="font-size:13px;color:#64748b;letter-spacing:-0.08px">Completed Tour</span>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px">
+            <span style="width:12px;height:12px;border-radius:50%;background:#9f1ee9;flex-shrink:0"></span>
+            <span style="font-size:13px;color:#64748b;letter-spacing:-0.08px">Tour Conversion Rate in %</span>
+          </div>
+        </div>
+      </div>
+      <!-- Chart -->
+      <div style="position:relative;height:260px">
+        <canvas id="tourConvChart"></canvas>
+      </div>
+    </div>
+
+    <!-- ⑥ Community Performance Table -->
+    <div class="card" style="border-color:#f1f5f9">
+      <div class="card-head" style="height:67px;padding:0 24px">
+        <div class="card-title">Community Performance Comparison</div>
+        <div class="tbl-toggle">
+          <button class="tbl-btn active" data-filter="all" onclick="setTableFilter('all')">All</button>
+          <button class="tbl-btn" data-filter="attention" onclick="setTableFilter('attention')">Needs Attention</button>
+        </div>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="perf-table" id="perfTable">
+          <thead>
+            <tr>
+              <th>Community</th>
+              <th>Scheduled</th>
+              <th>Completed</th>
+              <th>Leases</th>
+              <th>Lease Conv %</th>
+              <th>Dollars Saved</th>
+            </tr>
+          </thead>
+          <tbody id="perfTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+
+  </div><!-- /page -->
+</div><!-- /main -->
+
+<script>
+/* ─────────────────────────────────────────────────────
+   DATA
+───────────────────────────────────────────────────── */
+const kpiStats = [
+  {
+    icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>`,
+    value:'347', label:'Total Leads', iconBg:'#e8f0fe', iconColor:'#2b4790', trend:'+18%', dir:'up', context:'vs last month',
+  },
+  {
+    icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>`,
+    value:'86', label:'Scheduled Tours', iconBg:'#e0f2fe', iconColor:'#0284c7', trend:'+12%', dir:'up', context:'increase',
+  },
+  {
+    icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`,
+    value:'142', label:'Completed Tours', iconBg:'#ecfdf5', iconColor:'#059669', trend:'+8%', dir:'up', context:'this week',
+  },
+  {
+    icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1" ry="1"/></svg>`,
+    value:'38', label:'Applications', iconBg:'#fffbeb', iconColor:'#d97706', trend:'+15%', dir:'up', context:'vs last month',
+  },
+  {
+    icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>`,
+    value:'67', label:'Leases', iconBg:'#f5f3ff', iconColor:'#7c3aed', trend:'-3%', dir:'down', context:'vs last month',
+  },
+  {
+    icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>`,
+    value:'7.9%', label:'Lease Conversion %', iconBg:'#fef3c7', iconColor:'#d97706', trend:'+1.2%', dir:'up', context:'vs last month',
+  },
+  {
+    icon:`<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>`,
+    value:'$24k', label:'Dollars Saved', iconBg:'#d1fae5', iconColor:'#059669', trend:'+$4.2k', dir:'up', context:'this month',
+  },
+]
+
+const sourceLabels = ['Website','Zillow','Apartments.com','Walk-in','Referral','Other']
+const sourceData   = [35, 22, 18, 12, 8, 5]
+const sourceColors = ['#2B4790','#4285F4','#34A853','#10B981','#8B5CF6','#9CA3AF']
+
+const convLabels  = ['Lake Drive','Sunset Ridge','Oak Valley','Pine Creek','Maple Hills','Harbor View']
+const schedData   = [92, 90, 79, 88, 78, 89]
+const leaseData   = [35, 39, 27, 32, 21, 52]
+
+// Heatmap data: rows = hours (6AM–8PM), columns = days (Mon–Sun)
+// Each value is a hex color representing activity level
+const hmAllData = {
+  '7D': {
+    colorToVal: { '#f1f5f9': 0, '#dbeafe': 1, '#93c5fd': 4, '#3b82f6': 8, '#1d4ed8': 12 },
+    grid: [
+      ['#f1f5f9','#f1f5f9','#dbeafe','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9'], // 6AM
+      ['#f1f5f9','#f1f5f9','#dbeafe','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9'], // 7AM
+      ['#dbeafe','#dbeafe','#dbeafe','#dbeafe','#dbeafe','#dbeafe','#f1f5f9'], // 8AM
+      ['#93c5fd','#93c5fd','#3b82f6','#93c5fd','#93c5fd','#93c5fd','#dbeafe'], // 9AM
+      ['#3b82f6','#1d4ed8','#3b82f6','#3b82f6','#3b82f6','#3b82f6','#93c5fd'], // 10AM
+      ['#1d4ed8','#1d4ed8','#3b82f6','#1d4ed8','#3b82f6','#3b82f6','#93c5fd'], // 11AM
+      ['#3b82f6','#3b82f6','#93c5fd','#3b82f6','#93c5fd','#93c5fd','#dbeafe'], // 12PM
+      ['#93c5fd','#93c5fd','#dbeafe','#93c5fd','#dbeafe','#93c5fd','#dbeafe'], // 1PM
+      ['#3b82f6','#1d4ed8','#93c5fd','#3b82f6','#93c5fd','#3b82f6','#93c5fd'], // 2PM
+      ['#1d4ed8','#1d4ed8','#3b82f6','#1d4ed8','#3b82f6','#3b82f6','#93c5fd'], // 3PM
+      ['#3b82f6','#1d4ed8','#1d4ed8','#3b82f6','#3b82f6','#93c5fd','#93c5fd'], // 4PM
+      ['#93c5fd','#93c5fd','#3b82f6','#93c5fd','#93c5fd','#dbeafe','#dbeafe'], // 5PM
+      ['#dbeafe','#dbeafe','#93c5fd','#dbeafe','#dbeafe','#dbeafe','#f1f5f9'], // 6PM
+      ['#dbeafe','#f1f5f9','#dbeafe','#f1f5f9','#dbeafe','#f1f5f9','#f1f5f9'], // 7PM
+      ['#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9'], // 8PM
+    ],
+  },
+  '30D': {
+    colorToVal: { '#f1f5f9': 0, '#dbeafe': 4, '#93c5fd': 16, '#3b82f6': 33, '#1d4ed8': 52 },
+    grid: [
+      ['#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9'], // 6AM
+      ['#dbeafe','#dbeafe','#dbeafe','#f1f5f9','#dbeafe','#f1f5f9','#f1f5f9'], // 7AM
+      ['#93c5fd','#93c5fd','#93c5fd','#93c5fd','#93c5fd','#dbeafe','#dbeafe'], // 8AM
+      ['#3b82f6','#3b82f6','#3b82f6','#3b82f6','#3b82f6','#93c5fd','#dbeafe'], // 9AM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#3b82f6','#3b82f6','#3b82f6'], // 10AM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#3b82f6'], // 11AM
+      ['#3b82f6','#1d4ed8','#3b82f6','#3b82f6','#3b82f6','#3b82f6','#93c5fd'], // 12PM
+      ['#3b82f6','#3b82f6','#93c5fd','#3b82f6','#93c5fd','#3b82f6','#93c5fd'], // 1PM
+      ['#1d4ed8','#1d4ed8','#3b82f6','#1d4ed8','#3b82f6','#3b82f6','#93c5fd'], // 2PM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#3b82f6','#3b82f6'], // 3PM
+      ['#3b82f6','#1d4ed8','#1d4ed8','#3b82f6','#3b82f6','#3b82f6','#93c5fd'], // 4PM
+      ['#93c5fd','#3b82f6','#3b82f6','#3b82f6','#93c5fd','#93c5fd','#dbeafe'], // 5PM
+      ['#93c5fd','#93c5fd','#93c5fd','#93c5fd','#93c5fd','#dbeafe','#dbeafe'], // 6PM
+      ['#dbeafe','#dbeafe','#dbeafe','#dbeafe','#dbeafe','#dbeafe','#f1f5f9'], // 7PM
+      ['#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9'], // 8PM
+    ],
+  },
+  '90D': {
+    colorToVal: { '#f1f5f9': 0, '#dbeafe': 12, '#93c5fd': 48, '#3b82f6': 98, '#1d4ed8': 155 },
+    grid: [
+      ['#dbeafe','#dbeafe','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9','#f1f5f9'], // 6AM
+      ['#93c5fd','#93c5fd','#93c5fd','#dbeafe','#dbeafe','#dbeafe','#f1f5f9'], // 7AM
+      ['#3b82f6','#3b82f6','#3b82f6','#3b82f6','#93c5fd','#93c5fd','#dbeafe'], // 8AM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#3b82f6','#3b82f6','#93c5fd'], // 9AM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#3b82f6'], // 10AM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8'], // 11AM
+      ['#1d4ed8','#1d4ed8','#3b82f6','#1d4ed8','#3b82f6','#1d4ed8','#3b82f6'], // 12PM
+      ['#3b82f6','#3b82f6','#3b82f6','#3b82f6','#3b82f6','#3b82f6','#93c5fd'], // 1PM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#3b82f6','#3b82f6'], // 2PM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#3b82f6'], // 3PM
+      ['#1d4ed8','#1d4ed8','#1d4ed8','#1d4ed8','#3b82f6','#3b82f6','#93c5fd'], // 4PM
+      ['#1d4ed8','#1d4ed8','#3b82f6','#3b82f6','#3b82f6','#93c5fd','#93c5fd'], // 5PM
+      ['#3b82f6','#3b82f6','#3b82f6','#93c5fd','#93c5fd','#93c5fd','#dbeafe'], // 6PM
+      ['#93c5fd','#93c5fd','#93c5fd','#93c5fd','#93c5fd','#dbeafe','#f1f5f9'], // 7PM
+      ['#dbeafe','#dbeafe','#dbeafe','#dbeafe','#f1f5f9','#f1f5f9','#f1f5f9'], // 8PM
+    ],
+  },
+}
+const hmDays  = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']
+const hmHours = ['6AM','7AM','8AM','9AM','10AM','11AM','12PM','1PM','2PM','3PM','4PM','5PM','6PM','7PM','8PM']
+const hmColors = ['#f1f5f9','#dbeafe','#93c5fd','#3b82f6','#1d4ed8']
+let hmActiveTab = '7D'
+
+const perfData = [
+  { name:'Lake Drive Lofts',   perf:'Excellent', scheduled:52, completed:48, leases:18, leaseConv:'9.2%',  saved:'$8.4k', occ:97 },
+  { name:'Sunset Ridge',       perf:'Excellent', scheduled:40, completed:36, leases:14, leaseConv:'8.8%',  saved:'$6.1k', occ:95 },
+  { name:'Oak Valley',         perf:'Warning',   scheduled:28, completed:22, leases:6,  leaseConv:'5.4%',  saved:'$3.8k', occ:82 },
+  { name:'Pine Creek Village', perf:'Good',      scheduled:32, completed:28, leases:10, leaseConv:'7.8%',  saved:'$4.9k', occ:91 },
+  { name:'Maple Heights',      perf:'Critical',  scheduled:18, completed:14, leases:3,  leaseConv:'3.8%',  saved:'$1.2k', occ:74 },
+  { name:'Harbor View',        perf:'Excellent', scheduled:35, completed:31, leases:16, leaseConv:'10.1%', saved:'$5.8k', occ:98 },
+]
+
+const perfCfg = {
+  Excellent:{ dot:'#10b981', bg:'#ecfdf5', text:'#10b981', bar:'#10b981', conv:'#008236' },
+  Good:     { dot:'#059669', bg:'#ecfdf5', text:'#059669', bar:'#2b4790', conv:'#2b4790' },
+  Warning:  { dot:'#f59e0b', bg:'#fffbeb', text:'#f59e0b', bar:'#f59e0b', conv:'#f59e0b' },
+  Critical: { dot:'#ef4444', bg:'#fef2f2', text:'#ef4444', bar:'#ef4444', conv:'#ef4444' },
+}
+
+const quickActions = [
+  {
+    label:'Schedule Tour', iconBg:'#e8f0fe', iconColor:'#2b4790',
+    svg:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="12" y1="14" x2="12" y2="18"/><line x1="10" y1="16" x2="14" y2="16"/></svg>`
+  },
+  {
+    label:'Add Property',  iconBg:'#ecfdf5', iconColor:'#059669',
+    svg:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>`
+  },
+  {
+    label:'Invite Team',   iconBg:'#f5f3ff', iconColor:'#7c3aed',
+    svg:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><line x1="19" y1="8" x2="19" y2="14"/><line x1="16" y1="11" x2="22" y2="11"/></svg>`
+  },
+  {
+    label:'Export Data',   iconBg:'#fffbeb', iconColor:'#d97706',
+    svg:`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>`
+  },
+]
+
+/* ─────────────────────────────────────────────────────
+   BUILD KPI GRID
+───────────────────────────────────────────────────── */
+const kpiGrid = document.getElementById('kpiGrid')
+kpiStats.forEach(s => {
+  const d = document.createElement('div')
+  d.className = 'kpi-card'
+  d.innerHTML = `
+    <div class="kpi-icon" style="background:${s.iconBg};color:${s.iconColor}">${s.icon}</div>
+    <div class="kpi-val">${s.value}</div>
+    <div class="kpi-lbl">${s.label}</div>
+    <div class="kpi-trend ${s.dir==='up'?'trend-up':'trend-down'}">
+      <span class="kpi-trend-line">${s.dir==='up'?'↑':'↓'} ${s.trend}</span>
+      <span class="kpi-trend-line">${s.context}</span>
+    </div>`
+  kpiGrid.appendChild(d)
+})
+
+/* ─────────────────────────────────────────────────────
+   BUILD HEATMAP
+───────────────────────────────────────────────────── */
+const _hmTip = document.getElementById('hmTooltip')
+
+function hmTipShow(e, day, hour, val) {
+  _hmTip.textContent = `${day} ${hour} · ${val} tour${val !== 1 ? 's' : ''}`
+  _hmTip.style.display = 'block'
+  hmTipPos(e)
+}
+function hmTipMove(e) { hmTipPos(e) }
+function hmTipHide() { _hmTip.style.display = 'none' }
+function hmTipPos(e) {
+  _hmTip.style.left = e.clientX + 'px'
+  _hmTip.style.top = (e.clientY - 10) + 'px'
+}
+
+function getHmDateRange(tab) {
+  const today = new Date()
+  const days = tab === '7D' ? 6 : tab === '30D' ? 29 : 89
+  const start = new Date(today)
+  start.setDate(today.getDate() - days)
+  const fmt = d => {
+    const m = String(d.getMonth() + 1).padStart(2, '0')
+    const day = String(d.getDate()).padStart(2, '0')
+    return `${m}/${day}/${d.getFullYear()}`
+  }
+  return `${fmt(start)} – ${fmt(today)}`
+}
+
+function buildHeatmap(tab) {
+  const { grid, colorToVal } = hmAllData[tab]
+  const wrap = document.getElementById('heatmapInner')
+  wrap.innerHTML = ''
+
+  // Left column: time labels (rows = hours)
+  const timeCol = document.createElement('div')
+  timeCol.className = 'hm-time-col'
+  hmHours.forEach(h => {
+    const lbl = document.createElement('div')
+    lbl.className = 'hm-time-lbl'
+    lbl.textContent = h
+    timeCol.appendChild(lbl)
+  })
+  wrap.appendChild(timeCol)
+
+  // Right: grid with day headers + data rows
+  const gridEl = document.createElement('div')
+  gridEl.className = 'hm-grid'
+
+  // Day headers row
+  const dayRow = document.createElement('div')
+  dayRow.className = 'hm-day-row'
+  hmDays.forEach(d => {
+    const lbl = document.createElement('div')
+    lbl.className = 'hm-day-lbl'
+    lbl.textContent = d
+    dayRow.appendChild(lbl)
+  })
+  gridEl.appendChild(dayRow)
+
+  // Data rows (one per hour, 7 cells each for Mon–Sun)
+  grid.forEach((row, hi) => {
+    const rowDiv = document.createElement('div')
+    rowDiv.className = 'hm-row'
+    row.forEach((color, di) => {
+      const cell = document.createElement('div')
+      cell.className = 'hm-cell'
+      cell.style.backgroundColor = color
+      if (color === '#f1f5f9') cell.style.border = '1px solid #e2e8f0'
+      const val = colorToVal[color] ?? 0
+      cell.addEventListener('mouseenter', (e) => hmTipShow(e, hmDays[di], hmHours[hi], val))
+      cell.addEventListener('mousemove', hmTipMove)
+      cell.addEventListener('mouseleave', hmTipHide)
+      rowDiv.appendChild(cell)
+    })
+    gridEl.appendChild(rowDiv)
+  })
+  wrap.appendChild(gridEl)
+
+  // Update date range label
+  document.getElementById('hmDateRange').textContent = getHmDateRange(tab)
+}
+
+buildHeatmap('7D')
+
+function setHmTab(btn, tab) {
+  hmActiveTab = tab
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  buildHeatmap(tab)
+}
+
+/* ─────────────────────────────────────────────────────
+   CHARTS (Canvas 2D)
+───────────────────────────────────────────────────── */
+function drawHBar(canvasId, labels, data, colors) {
+  const canvas = document.getElementById(canvasId)
+  const wrap = canvas.parentElement
+  const dpr = window.devicePixelRatio || 1
+  const W = wrap.clientWidth || 440
+  const H = 220
+  canvas.width  = W * dpr
+  canvas.height = H * dpr
+  canvas.style.width  = W + 'px'
+  canvas.style.height = H + 'px'
+  const ctx = canvas.getContext('2d')
+  ctx.scale(dpr, dpr)
+
+  const pl = 110, pr = 20, pt = 8, pb = 24
+  const chartW = W - pl - pr
+  const chartH = H - pt - pb
+  const n = labels.length
+  const rowH = chartH / n
+  const barH = Math.min(rowH * 0.55, 18)
+  const maxVal = Math.max(...data)
+  const gridLines = [0, 10, 20, 30, 40]
+
+  // grid lines & x labels
+  ctx.strokeStyle = '#f1f5f9'
+  ctx.lineWidth = 1
+  ctx.fillStyle = '#9CA3AF'
+  ctx.font = '11px Inter, system-ui'
+  ctx.textAlign = 'center'
+  gridLines.forEach(v => {
+    const x = pl + (v / Math.ceil(maxVal/5)*5) * chartW / (Math.ceil(maxVal/5)*5)
+    const xp = pl + (v / 40) * chartW
+    ctx.beginPath(); ctx.moveTo(xp, pt); ctx.lineTo(xp, pt + chartH); ctx.stroke()
+    ctx.fillText(v, xp, H - 6)
+  })
+
+  // bars + labels
+  labels.forEach((lbl, i) => {
+    const y = pt + i * rowH + (rowH - barH) / 2
+    const bw = (data[i] / 40) * chartW
+    // bar
+    ctx.fillStyle = colors[i]
+    ctx.beginPath()
+    ctx.roundRect(pl, y, bw, barH, 4)
+    ctx.fill()
+    // label
+    ctx.fillStyle = '#4B5563'
+    ctx.textAlign = 'right'
+    ctx.font = '12px Inter, system-ui'
+    ctx.fillText(lbl, pl - 8, y + barH / 2 + 4)
+    // value
+    ctx.fillStyle = '#111827'
+    ctx.textAlign = 'left'
+    ctx.font = '600 11px Inter, system-ui'
+    ctx.fillText(data[i], pl + bw + 5, y + barH / 2 + 4)
+  })
+}
+
+function drawVBar(canvasId, labels, datasets) {
+  const canvas = document.getElementById(canvasId)
+  const wrap = canvas.parentElement
+  const dpr = window.devicePixelRatio || 1
+  const W = wrap.clientWidth || 440
+  const H = 220
+  canvas.width  = W * dpr
+  canvas.height = H * dpr
+  canvas.style.width  = W + 'px'
+  canvas.style.height = H + 'px'
+  const ctx = canvas.getContext('2d')
+  ctx.scale(dpr, dpr)
+
+  const n = labels.length
+  const ds = datasets.length
+  const pl = 36, pr = 12, pt = 22, pb = 36
+  const chartW = W - pl - pr
+  const chartH = H - pt - pb
+  const groupW = chartW / n
+  const gap = 4
+  const barW = Math.min((groupW - (ds+1)*gap) / ds, 28)
+  const gridVals = [0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+
+  // grid + y labels (only label every 20% to avoid crowding)
+  ctx.strokeStyle = '#f1f5f9'
+  ctx.lineWidth = 1
+  ctx.fillStyle = '#94a3b8'
+  ctx.font = '11px Inter, system-ui'
+  ctx.textAlign = 'right'
+  gridVals.forEach(v => {
+    const y = pt + chartH - (v / 100) * chartH
+    ctx.beginPath(); ctx.moveTo(pl, y); ctx.lineTo(pl + chartW, y); ctx.stroke()
+    if (v % 20 === 0) ctx.fillText(v + '%', pl - 5, y + 4)
+  })
+
+  // bars + percentage labels above each bar
+  labels.forEach((lbl, i) => {
+    const gx = pl + i * groupW + groupW / 2
+    datasets.forEach((d, di) => {
+      const x = gx - (ds * barW + (ds - 1) * gap) / 2 + di * (barW + gap)
+      const bh = (d.data[i] / 100) * chartH
+      const y = pt + chartH - bh
+      // draw bar
+      ctx.fillStyle = d.color
+      ctx.beginPath()
+      ctx.roundRect(x, y, barW, bh, [4, 4, 0, 0])
+      ctx.fill()
+      // draw percentage label above bar
+      const barCx = x + barW / 2
+      ctx.fillStyle = '#1e293b'
+      ctx.font = 'bold 11px Inter, system-ui'
+      ctx.textAlign = 'center'
+      ctx.textBaseline = 'bottom'
+      ctx.fillText(d.data[i] + '%', barCx, y - 2)
+      ctx.textBaseline = 'alphabetic'
+    })
+    // x label
+    ctx.fillStyle = '#64748b'
+    ctx.textAlign = 'center'
+    ctx.font = '11px Inter, system-ui'
+    const shortLbl = lbl.length > 8 ? lbl.slice(0, 8) + '…' : lbl
+    ctx.fillText(shortLbl, gx, H - 8)
+  })
+}
+
+let convMode = 'sched'
+function getConvDatasets() {
+  if (convMode === 'sched') return [{ label:'Sched → Complete', data:schedData, color:'#3b82f6' }]
+  if (convMode === 'lease') return [{ label:'Complete → Lease', data:leaseData, color:'#3b82f6' }]
+  return [
+    { label:'Sched → Complete', data:schedData, color:'#3b82f6' },
+    { label:'Complete → Lease', data:leaseData, color:'#93c5fd' },
+  ]
+}
+
+function drawCharts() {
+  drawHBar('sourceChart', sourceLabels, sourceData, sourceColors)
+  drawVBar('convChart', convLabels, getConvDatasets())
+}
+
+function setConvMode(mode, btn) {
+  convMode = mode
+  document.querySelectorAll('.conv-toggle-btn').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  // Update legend
+  const el = document.getElementById('convLegend')
+  if (mode === 'sched') {
+    el.innerHTML = '<span class="conv-legend-item"><span class="conv-legend-dot"></span><span class="conv-legend-label">Sched → Completed %</span></span>'
+  } else if (mode === 'lease') {
+    el.innerHTML = '<span class="conv-legend-item"><span class="conv-legend-dot"></span><span class="conv-legend-label">Complete → Lease %</span></span>'
+  } else {
+    el.innerHTML = '<span class="conv-legend-item"><span class="conv-legend-dot"></span><span class="conv-legend-label">Sched → Complete</span></span><span class="conv-legend-item"><span class="conv-legend-dot" style="background:#93c5fd"></span><span class="conv-legend-label">Complete → Lease</span></span>'
+  }
+  drawVBar('convChart', convLabels, getConvDatasets())
+}
+
+/* ─────────────────────────────────────────────────────
+   PERFORMANCE TABLE
+───────────────────────────────────────────────────── */
+const TOTAL_ROWS = perfData.length  // 6 rows — fixes table body height
+const ROW_H = 53
+
+let tableFilter = 'all'
+let currentPerfData = perfData  // updated by date range changes
+
+function buildTable() {
+  const body = document.getElementById('perfTableBody')
+  const rows = tableFilter === 'all'
+    ? currentPerfData
+    : currentPerfData.filter(r => r.perf === 'Warning' || r.perf === 'Critical')
+
+  // Always render exactly TOTAL_ROWS rows; use ghost rows to maintain fixed height
+  body.innerHTML = Array.from({ length: TOTAL_ROWS }, (_, idx) => {
+    const r = rows[idx]
+    const isLast = idx === TOTAL_ROWS - 1
+    const borderStyle = isLast ? 'border-bottom:none' : 'border-bottom:1px solid #f1f5f9'
+
+    if (!r) {
+      // Ghost row — empty cell spanning all columns, preserves row height
+      return `<tr><td colspan="6" style="height:${ROW_H}px;${borderStyle}"></td></tr>`
+    }
+
+    const c = perfCfg[r.perf]
+    return `
+    <tr style="height:${ROW_H}px">
+      <td style="${borderStyle}">${r.name}</td>
+      <td style="${borderStyle}">${r.scheduled}</td>
+      <td style="${borderStyle}">${r.completed}</td>
+      <td style="${borderStyle}">${r.leases}</td>
+      <td style="${borderStyle}">
+        <span class="lease-conv" style="color:${c.conv}">${r.leaseConv}</span>
+      </td>
+      <td style="${borderStyle}">${r.saved}</td>
+    </tr>`
+  }).join('')
+}
+
+function setTableFilter(f) {
+  tableFilter = f
+  document.querySelectorAll('.tbl-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === f)
+  })
+  buildTable()
+}
+buildTable()
+
+/* ─────────────────────────────────────────────────────
+   QUICK ACTIONS BAR
+───────────────────────────────────────────────────── */
+const qaCompact = document.getElementById('qaCompact')
+
+// Label
+const qaCompactLbl = document.createElement('span')
+qaCompactLbl.className = 'qa-compact-label'
+qaCompactLbl.textContent = 'Quick Actions'
+qaCompact.appendChild(qaCompactLbl)
+
+// Divider
+const qaDiv = document.createElement('div')
+qaDiv.className = 'qa-compact-divider'
+qaCompact.appendChild(qaDiv)
+
+// Buttons — use smaller 16px SVG inside a 28px icon circle
+quickActions.forEach(a => {
+  const btn = document.createElement('button')
+  btn.className = 'qa-compact-btn'
+  // scale svg down via viewBox width/height swap to 16
+  const smallSvg = a.svg.replace(/width="22" height="22"/, 'width="16" height="16"')
+  btn.innerHTML = `
+    <span class="qa-compact-icon" style="background:${a.iconBg};color:${a.iconColor}">${smallSvg}</span>
+    ${a.label}`
+  qaCompact.appendChild(btn)
+})
+
+// Divider before date range
+const qaDrDiv = document.createElement('div')
+qaDrDiv.className = 'qa-compact-divider'
+qaDrDiv.style.marginLeft = 'auto'
+qaCompact.appendChild(qaDrDiv)
+
+// Date Range label
+const qaDrLbl = document.createElement('span')
+qaDrLbl.className = 'qa-compact-label'
+qaDrLbl.textContent = 'Date Range'
+qaDrLbl.style.marginLeft = '2px'
+qaCompact.appendChild(qaDrLbl)
+
+// Move the date picker into the qa bar
+const drWrap = document.createElement('div')
+drWrap.className = 'dr-wrap'
+drWrap.id = 'drWrap'
+drWrap.innerHTML = `
+  <button class="dr-trigger" id="drTrigger" onclick="toggleDrPanel()">
+    <svg class="dr-trigger-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+    </svg>
+    <span id="drLabel">Last 7 days</span>
+    <svg class="dr-trigger-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+      <polyline points="6 9 12 15 18 9"/>
+    </svg>
+  </button>
+  <div class="dr-panel" id="drPanel" style="display:none">
+    <div class="dr-preset-list">
+      <button class="dr-preset active" data-preset="7d" onclick="setDrPreset('7d',this)">Last 7 days<svg class="dr-preset-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <button class="dr-preset" data-preset="30d" onclick="setDrPreset('30d',this)">Last 30 days<svg class="dr-preset-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <button class="dr-preset" data-preset="90d" onclick="setDrPreset('90d',this)">Last 90 days<svg class="dr-preset-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <button class="dr-preset" data-preset="month" onclick="setDrPreset('month',this)">This month<svg class="dr-preset-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <button class="dr-preset" data-preset="lastmonth" onclick="setDrPreset('lastmonth',this)">Last month<svg class="dr-preset-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+      <div class="dr-divider"></div>
+      <button class="dr-preset" data-preset="custom" onclick="setDrPreset('custom',this)">Custom range<svg class="dr-preset-check" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="20 6 9 17 4 12"/></svg></button>
+    </div>
+    <div class="dr-custom" id="drCustom">
+      <div class="dr-custom-title">Custom Range</div>
+      <div class="dr-date-row">
+        <div class="dr-date-field">
+          <span class="dr-date-label">From</span>
+          <input type="date" class="dr-date-input" id="drFromInput"/>
+        </div>
+        <span class="dr-date-arrow">→</span>
+        <div class="dr-date-field">
+          <span class="dr-date-label">To</span>
+          <input type="date" class="dr-date-input" id="drToInput"/>
+        </div>
+      </div>
+      <button class="dr-apply" onclick="applyCustomRange()">Apply Range</button>
+    </div>
+  </div>`
+qaCompact.appendChild(drWrap)
+
+/* ─────────────────────────────────────────────────────
+   TOUR CONVERSION CHART
+───────────────────────────────────────────────────── */
+const tcAllMonths = [
+  'Feb 2025','Mar 2025','Apr 2025','May 2025','Jun 2025','Jul 2025',
+  'Aug 2025','Sep 2025','Oct 2025','Nov 2025','Dec 2025','Jan 2026','Feb 2026'
+]
+const tcAllSched = [836,1348,1229,1369,1251,1265,1253,1044,1216,1051,1498,1355,0]
+const tcAllComp  = [461,894,840,863,780,779,847,664,599,709,588,840,802]
+const tcAllRate  = [55.48,66.32,68.85,68.94,62.85,62.72,66.96,63.00,57.28,56.80,56.95,56.07,55.89]
+
+// Month start dates (1st of each month, for range filtering)
+const tcMonthDates = [
+  new Date(2025,1,1),new Date(2025,2,1),new Date(2025,3,1),new Date(2025,4,1),
+  new Date(2025,5,1),new Date(2025,6,1),new Date(2025,7,1),new Date(2025,8,1),
+  new Date(2025,9,1),new Date(2025,10,1),new Date(2025,11,1),
+  new Date(2026,0,1),new Date(2026,1,1)
+]
+
+const tcLabelPlugin = {
+  id: 'tcLabels',
+  afterDatasetsDraw(chart) {
+    const { ctx } = chart
+    chart.data.datasets.forEach((ds, di) => {
+      const meta = chart.getDatasetMeta(di)
+      if (meta.hidden) return
+      meta.data.forEach((el, i) => {
+        const v = ds.data[i]
+        if (v === null || v === undefined || v === 0) return
+        ctx.save()
+        ctx.textAlign = 'center'
+        if (ds.type === 'line') {
+          ctx.font = 'bold 9px Inter, system-ui, sans-serif'
+          ctx.fillStyle = '#9f1ee9'
+          ctx.textBaseline = 'bottom'
+          ctx.fillText(v.toFixed(2) + '%', el.x, el.y - 5)
+        } else {
+          ctx.font = 'bold 10px Inter, system-ui, sans-serif'
+          ctx.fillStyle = '#1e293b'
+          ctx.textBaseline = 'bottom'
+          ctx.fillText(v.toLocaleString(), el.x, el.y - 3)
+        }
+        ctx.restore()
+      })
+    })
+  }
+}
+
+let tourConvChart = null
+
+function buildTourConvChart(numDays) {
+  // Filter to months that fall within the selected date range
+  const today = new Date()
+  const rangeStart = new Date(today)
+  rangeStart.setDate(today.getDate() - (numDays - 1))
+
+  const idxs = tcMonthDates.reduce((acc, d, i) => {
+    // Include month if its month-end overlaps with the range
+    const monthEnd = new Date(d.getFullYear(), d.getMonth() + 1, 0)
+    if (monthEnd >= rangeStart && d <= today) acc.push(i)
+    return acc
+  }, [])
+
+  // Always show at least 3 months for readability
+  const sliceStart = idxs.length < 3 ? Math.max(0, tcAllMonths.length - 3) : idxs[0]
+  const sliceEnd   = (idxs.length < 3 ? tcAllMonths.length : idxs[idxs.length - 1] + 1)
+
+  const labels  = tcAllMonths.slice(sliceStart, sliceEnd)
+  const sched   = tcAllSched.slice(sliceStart, sliceEnd)
+  const comp    = tcAllComp.slice(sliceStart, sliceEnd)
+  const rate    = tcAllRate.slice(sliceStart, sliceEnd)
+
+  // Update subtitle
+  document.getElementById('tcSubtitle').textContent = labels[0] + ' – ' + labels[labels.length - 1]
+
+  if (tourConvChart) {
+    tourConvChart.data.labels = labels
+    tourConvChart.data.datasets[0].data = sched
+    tourConvChart.data.datasets[1].data = comp
+    tourConvChart.data.datasets[2].data = rate
+    tourConvChart.update()
+    return
+  }
+
+  tourConvChart = new Chart(document.getElementById('tourConvChart'), {
+    data: {
+      labels,
+      datasets: [
+        {
+          type: 'bar', label: 'Scheduled Tour', data: sched,
+          backgroundColor: '#3b82f6', borderRadius: 3, borderSkipped: false,
+          yAxisID: 'yLeft', order: 2,
+        },
+        {
+          type: 'bar', label: 'Completed Tour', data: comp,
+          backgroundColor: '#93c5fd', borderRadius: 3, borderSkipped: false,
+          yAxisID: 'yLeft', order: 2,
+        },
+        {
+          type: 'line', label: 'Tour Conversion Rate', data: rate,
+          borderColor: '#9f1ee9', backgroundColor: 'transparent',
+          borderWidth: 2, pointBackgroundColor: '#9f1ee9',
+          pointRadius: 4, pointHoverRadius: 6,
+          tension: 0.35, yAxisID: 'yRight', order: 1,
+        },
+      ],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: false,
+      layout: { padding: { top: 26, right: 4 } },
+      interaction: { mode: 'index', intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          backgroundColor: '#1f2937', padding: 12, cornerRadius: 8,
+          callbacks: {
+            label: c => c.dataset.type === 'line'
+              ? ` Conversion: ${c.parsed.y.toFixed(2)}%`
+              : ` ${c.dataset.label}: ${c.parsed.y.toLocaleString()}`
+          }
+        },
+      },
+      scales: {
+        x: {
+          grid: { display: false }, border: { display: false },
+          ticks: { font: { size: 11 }, color: '#94a3b8', maxRotation: 0 },
+        },
+        yLeft: {
+          position: 'left',
+          grid: { color: '#f1f5f9', drawTicks: false },
+          border: { display: false }, min: 0, max: 1600,
+          ticks: {
+            values: [0, 533.3, 1066.7, 1600],
+            font: { size: 10 }, color: '#94a3b8', padding: 8,
+            callback: v => v === 533.3 ? '533.3' : v === 1066.7 ? '1,066.7' : v.toLocaleString(),
+          },
+          title: { display: true, text: 'Number of Tours', font: { size: 11 }, color: '#64748b', padding: { bottom: 6 } },
+        },
+        yRight: {
+          position: 'right',
+          grid: { display: false }, border: { display: false },
+          min: 0, max: 100,
+          ticks: {
+            stepSize: 25, font: { size: 10 }, color: '#94a3b8', padding: 8,
+            callback: v => v + '%',
+          },
+          title: { display: true, text: 'Conversion Rate %', font: { size: 11 }, color: '#64748b', padding: { top: 6 } },
+        },
+      },
+    },
+    plugins: [tcLabelPlugin],
+  })
+}
+
+// Initial render — show all months
+buildTourConvChart(365)
+
+/* ─────────────────────────────────────────────────────
+   DATE RANGE PICKER
+───────────────────────────────────────────────────── */
+
+// 7-day base values for each KPI card (index matches kpiStats order)
+const kpiScaleInfo = [
+  { baseNum: 347, isDollar: false, isRatio: false },  // Total Leads
+  { baseNum: 86,  isDollar: false, isRatio: false },  // Scheduled Tours
+  { baseNum: 142, isDollar: false, isRatio: false },  // Completed Tours
+  { baseNum: 38,  isDollar: false, isRatio: false },  // Applications
+  { baseNum: 67,  isDollar: false, isRatio: false },  // Leases
+  { baseNum: 7.9, isDollar: false, isRatio: true  },  // Lease Conversion %
+  { baseNum: 24,  isDollar: true,  isRatio: false },  // Dollars Saved
+]
+
+// 7-day base values per community for table scaling
+const perfBaseNums = {
+  'Lake Drive Lofts':   { sched: 52, comp: 48, leases: 18, saved: 8.4 },
+  'Sunset Ridge':       { sched: 40, comp: 36, leases: 14, saved: 6.1 },
+  'Oak Valley':         { sched: 28, comp: 22, leases: 6,  saved: 3.8 },
+  'Pine Creek Village': { sched: 32, comp: 28, leases: 10, saved: 4.9 },
+  'Maple Heights':      { sched: 18, comp: 14, leases: 3,  saved: 1.2 },
+  'Harbor View':        { sched: 35, comp: 31, leases: 16, saved: 5.8 },
+}
+
+let drScale = 1
+let drPanelOpen = false
+
+function getPresetDates(preset) {
+  const today = new Date(); today.setHours(23,59,59,999)
+  const start = new Date(today); start.setHours(0,0,0,0)
+  if (preset === '7d')       { start.setDate(start.getDate()-6);  return { start, end:new Date(today), numDays:7,  label:'Last 7 days' } }
+  if (preset === '30d')      { start.setDate(start.getDate()-29); return { start, end:new Date(today), numDays:30, label:'Last 30 days' } }
+  if (preset === '90d')      { start.setDate(start.getDate()-89); return { start, end:new Date(today), numDays:90, label:'Last 90 days' } }
+  if (preset === 'month')    { start.setDate(1); const n=Math.round((today-start)/864e5)+1; return { start, end:new Date(today), numDays:n, label:'This month' } }
+  if (preset === 'lastmonth'){ const s=new Date(today.getFullYear(),today.getMonth()-1,1); const e=new Date(today.getFullYear(),today.getMonth(),0); return { start:s, end:e, numDays:Math.round((e-s)/864e5)+1, label:'Last month' } }
+  return null
+}
+
+function fmtShortDate(d) {
+  return ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()] + ' ' + d.getDate()
+}
+
+function setDrLabel(preset, start, end) {
+  const el = document.getElementById('drLabel')
+  if (preset && preset !== 'custom') {
+    const info = getPresetDates(preset)
+    el.textContent = info ? info.label : ''
+  } else {
+    const sy = start.getFullYear(), ey = end.getFullYear()
+    el.textContent = sy === ey
+      ? `${fmtShortDate(start)} – ${fmtShortDate(end)}, ${ey}`
+      : `${fmtShortDate(start)}, ${sy} – ${fmtShortDate(end)}, ${ey}`
+  }
+}
+
+function toggleDrPanel() {
+  drPanelOpen = !drPanelOpen
+  document.getElementById('drPanel').style.display = drPanelOpen ? 'block' : 'none'
+  document.getElementById('drTrigger').classList.toggle('open', drPanelOpen)
+}
+
+function closeDrPanel() {
+  drPanelOpen = false
+  document.getElementById('drPanel').style.display = 'none'
+  document.getElementById('drTrigger').classList.remove('open')
+}
+
+function setDrPreset(preset, btn) {
+  document.querySelectorAll('.dr-preset').forEach(b => b.classList.remove('active'))
+  btn.classList.add('active')
+  if (preset === 'custom') {
+    document.getElementById('drCustom').classList.add('visible')
+    const today = new Date(), start = new Date(today)
+    start.setDate(today.getDate() - 6)
+    const toISO = d => d.toISOString().split('T')[0]
+    document.getElementById('drFromInput').value = toISO(start)
+    document.getElementById('drToInput').value   = toISO(today)
+    return
+  }
+  document.getElementById('drCustom').classList.remove('visible')
+  const info = getPresetDates(preset)
+  if (!info) return
+  setDrLabel(preset, info.start, info.end)
+  closeDrPanel()
+  updateDashboard(info.numDays)
+}
+
+function applyCustomRange() {
+  const fromVal = document.getElementById('drFromInput').value
+  const toVal   = document.getElementById('drToInput').value
+  if (!fromVal || !toVal) return
+  const start = new Date(fromVal + 'T00:00:00')
+  const end   = new Date(toVal   + 'T23:59:59')
+  if (end < start) { alert('End date must be after start date'); return }
+  const numDays = Math.round((end - start) / 864e5) + 1
+  setDrLabel('custom', start, end)
+  closeDrPanel()
+  updateDashboard(numDays)
+}
+
+function updateDashboard(numDays) {
+  drScale = numDays / 7
+
+  // 1. KPI cards
+  const kpiCards = document.querySelectorAll('.kpi-card')
+  kpiScaleInfo.forEach((info, i) => {
+    const el = kpiCards[i]?.querySelector('.kpi-val')
+    if (!el) return
+    if (info.isRatio)      { el.textContent = info.baseNum.toFixed(1) + '%' }
+    else if (info.isDollar){ el.textContent = '$' + Math.round(info.baseNum * drScale) + 'k' }
+    else                   { el.textContent = String(Math.round(info.baseNum * drScale)) }
+  })
+
+  // 2. Heatmap — auto-select closest tab
+  const hmTab = numDays <= 14 ? '7D' : numDays <= 45 ? '30D' : '90D'
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === hmTab))
+  hmActiveTab = hmTab
+  buildHeatmap(hmTab)
+
+  // 3. Source chart — scale tour counts
+  drawHBar('sourceChart', sourceLabels, sourceData.map(v => Math.round(v * drScale)), sourceColors)
+  drawVBar('convChart', convLabels, getConvDatasets())
+
+  // 4. Performance table — scale counts
+  currentPerfData = perfData.map(r => {
+    const base = perfBaseNums[r.name]
+    if (!base) return r
+    const sched   = Math.round(base.sched  * drScale)
+    const comp    = Math.round(base.comp   * drScale)
+    const leases  = Math.round(base.leases * drScale)
+    const leaseConv = sched > 0 ? (leases / sched * 100).toFixed(1) + '%' : '0.0%'
+    const saved   = '$' + (Math.round(base.saved * drScale * 10) / 10) + 'k'
+    return { ...r, scheduled: sched, completed: comp, leases, leaseConv, saved }
+  })
+  buildTable()
+
+  // 5. Tour Conversion chart — filter months to selected range
+  buildTourConvChart(numDays)
+}
+
+// Close picker when clicking outside
+document.addEventListener('click', e => {
+  if (drPanelOpen && !document.getElementById('drWrap').contains(e.target)) closeDrPanel()
+})
+
+// Init label
+setDrLabel('7d', null, null)
+
+/* ─────────────────────────────────────────────────────
+   BANNER TOGGLE
+───────────────────────────────────────────────────── */
+function toggleBanner() {
+  document.getElementById('setupBanner').classList.toggle('banner-is-collapsed')
+}
+
+/* ─────────────────────────────────────────────────────
+   SIDEBAR (mobile)
+───────────────────────────────────────────────────── */
+function openSidebar() {
+  document.getElementById('sidebar').classList.add('open')
+  document.getElementById('overlay').classList.add('show')
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open')
+  document.getElementById('overlay').classList.remove('show')
+}
+
+/* ─────────────────────────────────────────────────────
+   CHARTS INIT + RESIZE
+───────────────────────────────────────────────────── */
+let resizeTimer
+function onResize() {
+  clearTimeout(resizeTimer)
+  resizeTimer = setTimeout(drawCharts, 60)
+}
+window.addEventListener('resize', onResize)
+// Wait for fonts
+document.fonts.ready.then(() => {
+  drawCharts()
+})
+// Fallback
+setTimeout(drawCharts, 200)
+</script>
+</body>
+</html>
